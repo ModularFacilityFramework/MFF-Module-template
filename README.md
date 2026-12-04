@@ -86,6 +86,17 @@ Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'fun
 
 See `docs/MFF-Module-template_module-manifest.md`.
 
+## User help (every module, every feature)
+
+The user's rule: every module writes user help, and updates it with every new or changed feature. A feature is not finished until its help is written or updated.
+
+**Step: write `docs/help/<module id>/` through `mff-docs`.** Read `docs/help/README.md` first (the format and rules) and start from `docs/help/template.md`. Never create or edit files under `docs/` yourself: send the text to `mff-docs`, which adds, commits and pushes it.
+
+- Write for facility users in plain language; this is not developer documentation.
+- Start with `overview.md`, then one page per tab or inner tab, plus `tips.md`, `faq.md` and `whats-new.md` (newest first, `## dd/MM/yyyy (version x.y.z)`).
+- **The docs repo is public.** Put no addresses, host names, account names, server paths, passwords or security details in help, not even in staff-only blocks.
+- Dates are day month year here too.
+
 ## Installing into another module (`parent`, optional)
 
 From core v0.1.283 a module can install **into** another module. Add the id of that module to `module.manifest.json`:
