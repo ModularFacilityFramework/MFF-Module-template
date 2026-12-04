@@ -64,8 +64,8 @@ The user's order (03/12/2026, core v0.1.275): every module uses core's Compact r
 
 - **Colours:** core's CSS variables only (`var(--brand)`, `--brand-light`, `--brand-dark`, `--chrome`, `--accent`, `--info`, `--ink`, `--ink-muted`, `--surface`, `--surface-alt`, `--surface-hover`, `--line`, `--status-ok`, `--status-warn`, `--status-danger`), or `coreApi.theme.color.*` in JavaScript. No hex or `rgb()` colours and no grey literals. `var(--danger)` is for errors and delete only, never for warnings. Dark mode then comes for free. Quick check: `git grep -nE '#[0-9a-fA-F]{3,8}\b|rgba?\(' -- frontend`.
 - **Headings and padding:** no big `h1`/`h2` page headings (the tab already names the page) and no outer padding or margins of your own. Core pads a page by 8 px, and by 0 around a viewer.
-- **Icon:** give every `registerDashboardTab` / `registerMenuPage` an `icon` of one or two characters (shown in the left menu; the default is the first letter of the label). `frontend/index.js` shows it.
-- **One page or two (core v0.1.312):** a `registerDashboardTab` and a `registerMenuPage` with the same `label` are one page (the tab's component is drawn, or the page's if only it has `hostsParts`). Give them different labels only if they are meant to be two pages.
+- **One page:** the dashboard tab and the left-menu entry show the same page, and the dashboard tab row always stays (the user's rule). Register one `registerDashboardTab` with `sidebarEntry: true`, as `frontend/index.js` does. Add `registerMenuPage` only if the module needs its own address, with the same `label` and the same component. Never use `fullscreen`.
+- **Icon:** give the registration an `icon` of one or two characters (shown in the left menu; the default is the first letter of the label).
 - **Viewers and Focus mode:** a full-screen viewer (Moorhen, CCP4i2, cryoSPARC, image viewers, PanDDA2 inspect, Crystaleye) registers with `viewer: true` (no padding, Focus mode on); another page that benefits from the whole screen registers with `focus: true`. This template is a plain page and sets neither. An older core ignores `icon`, `viewer` and `focus`; to use the theme in JavaScript, test `coreApi.theme`, and `coreApi.focusMode === true` for Focus mode.
 - **Tests:** `coreApi.ui.ProjectTabs` is now a picker in the tab row, not a row of tabs. Its props, selection and page state are unchanged, but a test must find a project through the button named "Project" (its `aria-label`), not `role="tab"`. The template has no project picker.
 
@@ -137,7 +137,7 @@ The template does not set it: leave it out unless your module belongs inside ano
 - The child is still a module of its own: own repo, version, database, Update/Remove and Access grants.
 - Install is refused while the parent is not installed ("'x' installs into the module 'mx', which is not installed. Install 'mx' first, then retry."), and the parent cannot be removed while a child is installed.
 - One level only: a child cannot itself be a parent.
-- The child's `registerDashboardTab` / `registerMenuPage` entries appear as sub-tabs inside the parent's page. `viewer` and `focus` still apply, and fullscreen pages are not embedded. The child gets no Dashboard tab of its own, and its menu entries are indented under the parent.
+- The child's `registerDashboardTab` / `registerMenuPage` entries appear as sub-tabs inside the parent's page. `viewer` and `focus` still apply. The child gets no Dashboard tab of its own, and its menu entries are indented under the parent.
 - A user who has the child but not the parent sees it as a normal module.
 - The parent needs no code. It may choose which of its pages hosts the children with `hostsParts: true` on one entry (default: its first Dashboard tab, else its first menu page).
 
