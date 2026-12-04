@@ -115,6 +115,7 @@ The user's rule: every module writes user help, and updates it with every new or
 - `coreApi.ui.HelpIcon` (`module`, `page`, `anchor`, `label`) is a "?" for an inner tab or section; it draws nothing until its page exists. `frontend/components/Dashboard.js` shows it for the inner tab in view.
 - `coreApi.ui.HelpTip` (`module`, `tab`, `tipKey`, `anchor`) wraps a field or column label; without a tip it draws the children unchanged. In a sortable column give `SortHeader` a `label` too. `frontend/components/PageAccessTab.js` shows both; its tip keys are `page` and `allow` under `## page-access`.
 - Guard both for an older core, as those two files do.
+- `HelpTip` is safe inside a wrapping `<label>`. `HelpIcon` is a `<button>`, so keep it outside one.
 - `coreApi.openHelp(module, page, anchor)` opens the help panel from code.
 - Never use `userHelp` as a module id or folder name: a module installs into core's `src/core/<id>/`, and `userHelp` is core's own folder.
 
