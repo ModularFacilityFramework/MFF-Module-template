@@ -36,6 +36,16 @@ docs/                       # symlink to mff-core's own docs/ (a shared space co
 
 A module has no `.env` of its own and never reads one. Core holds its settings and database credentials; the module gets them from `coreApi.getModuleConfig()` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, prefix already stripped). `backend/index.js` builds the pool inside `register(coreApi)` with `createPool()` from `backend/config/database.js`. If a key is missing, one log line names it and database routes answer with that reason. A changed value needs a backend restart.
 
+## Permissions: the screen matches the server
+
+Never offer a tab, button or form that the server will refuse. Wherever the UI is gated on `canManageUsers` or on a list of roles, check it against the roles its server route accepts. Where they differ, **change the UI to match the server; never widen the server** to fit the UI.
+
+- `canManageUsers` covers `developer`, `administrator`, `facility_manager` and `facility_staff`. It is a convenience for core's own pages, not a statement about your module's routes.
+- Better than repeating a role list in the UI, ask the server: guard the route and a small "may I?" route with one shared `coreApi.checkRole(...)` middleware, and show the control only when that probe succeeds. Core's superuser role and "view as" then apply too. The template does this for saving page access (`backend/routes/pageAccessRoutes.js`, `GET /page-access/can-save`, and `frontend/components/PageAccessTab.js`).
+- Someone who cannot save sees what is saved, never an old unsaved draft.
+- Hiding a control is not security: every route that changes or reveals something keeps its own server check.
+- When who can do something changes, update the help too.
+
 ## Page state persistence
 
 Every page, tab and sub-tab must keep its state when the user leaves and comes back, or reloads: selected tab, selected year/project/item, filters, search, sort, open/collapsed sections, and unsaved drafts. Use `coreApi.usePageState(key, defaultValue, validate?)` (returns `[value, setValue, reset]`; per user, survives reload and logout) with keys named `<moduleId>.<page>.<what>`; see "`usePageState`" in `docs/MFF-Core_module-core-api.md`. The template shows both patterns: `frontend/components/Dashboard.js` remembers the selected tab, and `frontend/components/PageAccessTab.js` keeps its unsaved edits as a draft and calls `reset()` after saving. Test leave, return and reload before calling a page finished.
