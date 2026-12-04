@@ -12,6 +12,15 @@ const KNOWN_PAGES = [
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
 
+  // Who may change page access. One middleware for both the save route and the
+  // probe below, so the frontend can never offer a Save the server refuses.
+  const mayEdit = coreApi.checkRole(['developer', 'administrator']);
+
+  // Answers 200 to someone who may save, 403 (from checkRole) to anyone else.
+  // The tab asks this instead of testing role names itself, so core's own
+  // rules (e.g. its superuser role, "view as") apply.
+  router.get('/page-access/can-save', coreApi.authenticateToken, mayEdit, (req, res) => res.json({ canSave: true }));
+
   router.get('/page-access', coreApi.authenticateToken, async (req, res) => {
     let conn;
     try {
@@ -32,7 +41,7 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  router.put('/page-access', coreApi.authenticateToken, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
+  router.put('/page-access', coreApi.authenticateToken, mayEdit, async (req, res) => {
     const { access } = req.body;
     if (!access || typeof access !== 'object') return res.status(400).json({ error: 'access object is required' });
 
