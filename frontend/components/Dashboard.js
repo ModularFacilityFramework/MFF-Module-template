@@ -40,6 +40,12 @@ const tabBarStyle = {
   backgroundColor: 'var(--surface-alt)'
 };
 
+// The "?" sits at the right end of the sub-tab bar: the page has no title.
+const helpSlotStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: 'var(--page-padding)' };
+
+// Stand-in for a core without user help (before v0.1.303).
+const NoHelpIcon = () => null;
+
 function tabStyle(isActive) {
   return {
     padding: '6px 14px',
@@ -56,6 +62,7 @@ const loadingStyle = { textAlign: 'center', padding: '20px' };
 
 function Dashboard({ coreApi }) {
   const { api, useAuth, useRoles, usePageState } = coreApi;
+  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || NoHelpIcon;
   const { userData } = useAuth();
   const { canManageUsers, roles: userRoles } = useRoles(userData);
 
@@ -99,6 +106,11 @@ function Dashboard({ coreApi }) {
             {tab.label}
           </div>
         ))}
+        {/* Help for the inner tab shown: docs/help/<module id>/<tab key>.md.
+            Draws nothing until that page exists. */}
+        <span style={helpSlotStyle}>
+          <HelpIcon module={manifest.id} page={currentTab.key} label={currentTab.label} />
+        </span>
       </div>
       <ActiveComponent coreApi={coreApi} />
     </div>

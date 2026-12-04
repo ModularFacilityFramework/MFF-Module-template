@@ -44,9 +44,17 @@ const hintStyle = { fontSize: '12px', color: 'var(--ink-muted)', backgroundColor
 const saveButtonStyle = { padding: '5px 10px', color: 'var(--on-chrome)', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', backgroundColor: 'var(--brand)', marginTop: '12px' };
 const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0 0 0 10px', borderRadius: '3px', fontSize: '11px', color: 'var(--on-chrome)', backgroundColor: 'var(--status-ok)' };
 
+// Stand-in for a core without user help (before v0.1.303): it draws the
+// children unchanged. Kept outside the component so what it wraps is not
+// rebuilt on every render.
+const NoHelpTip = ({ children }) => children || null;
+
 function PageAccessTab({ coreApi }) {
   const { api, usePageState, useSortedRows } = coreApi;
   const { SortHeader } = coreApi.ui;
+  // Tips come from docs/help/<module id>/tips.md, under "## page-access"
+  // (else "## common"). Without a tip the children are drawn unchanged.
+  const HelpTip = coreApi.ui.HelpTip || NoHelpTip;
   // Whether the server will accept a save from this user; null while asking.
   // Never guess it from role names: canManageUsers, for one, also covers
   // facility staff, whom the server refuses.
@@ -122,7 +130,10 @@ function PageAccessTab({ coreApi }) {
         <table style={tableStyle}>
           <thead style={theadStyle}>
             <tr>
-              <SortHeader table={table} column="page" style={thStyle}>Page</SortHeader>
+              {/* A tip on a column header; SortHeader then needs a `label`. */}
+              <SortHeader table={table} column="page" label="Page" style={thStyle}>
+                <HelpTip module={manifest.id} tab="page-access" tipKey="page">Page</HelpTip>
+              </SortHeader>
               {roles.map(role => (
                 <SortHeader key={role} table={table} column={roleColumn(role)} label={role} style={thStyle}>{role}</SortHeader>
               ))}
@@ -134,7 +145,10 @@ function PageAccessTab({ coreApi }) {
                 <td style={tdStyle}>{page.label}</td>
                 {roles.map(role => (
                   <td key={role} style={tdStyle}>
-                    <input type="checkbox" checked={(access[page.key] || []).includes(role)} disabled={!canSave} onChange={() => toggleRole(page.key, role)} />
+                    {/* A tip on a field. */}
+                    <HelpTip module={manifest.id} tab="page-access" tipKey="allow">
+                      <input type="checkbox" aria-label={`${page.label}: ${role}`} checked={(access[page.key] || []).includes(role)} disabled={!canSave} onChange={() => toggleRole(page.key, role)} />
+                    </HelpTip>
                   </td>
                 ))}
               </tr>
