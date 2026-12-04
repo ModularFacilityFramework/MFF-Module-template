@@ -86,6 +86,23 @@ Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'fun
 
 See `docs/MFF-Module-template_module-manifest.md`.
 
+## Installing into another module (`parent`, optional)
+
+From core v0.1.283 a module can install **into** another module. Add the id of that module to `module.manifest.json`:
+
+```json
+"parent": "mx"
+```
+
+The template does not set it: leave it out unless your module belongs inside another one. `parent` is not the same as `requires`.
+
+- The child is still a module of its own: own repo, version, database, Update/Remove and Access grants.
+- Install is refused while the parent is not installed ("'x' installs into the module 'mx', which is not installed. Install 'mx' first, then retry."), and the parent cannot be removed while a child is installed.
+- One level only: a child cannot itself be a parent.
+- The child's `registerDashboardTab` / `registerMenuPage` entries appear as sub-tabs inside the parent's page. `viewer` and `focus` still apply, and fullscreen pages are not embedded. The child gets no Dashboard tab of its own, and its menu entries are indented under the parent.
+- A user who has the child but not the parent sees it as a normal module.
+- The parent needs no code. It may choose which of its pages hosts the children with `hostsParts: true` on one entry (default: its first Dashboard tab, else its first menu page).
+
 ## Installing into a real mff-core checkout
 
 How installing/updating actually works is core's own mechanism — see `docs/MFF-Core_module-database-provisioning.md`. `docs/MFF-Module-template_install.md` only covers why this repo has no install script of its own.
