@@ -3,17 +3,18 @@
 // docs/MFF-Core_module-core-api.md for the full coreApi contract. This file is the ONLY place
 // this module's frontend talks to core.
 //
-// registerDashboardTab and registerMenuPage are independent, not exclusive -
-// a module may use either or both:
-//   - registerDashboardTab: embeds as an extra tab inside the existing
-//     Dashboard tab bar. Good for something small/contextual.
-//   - registerMenuPage: gets its own standalone page, reached via a button in
-//     the left-hand sidebar and its own route. Good for a module with enough
-//     of its own UI to deserve a full page.
-// This template registers both, pointed at the same Dashboard component
-// (see frontend/components/Dashboard.js - the module's own tab bar,
-// styled per docs/MFF-Core_module-ui-guide.md), so both wiring paths are exercised.
-// Delete whichever this module doesn't need.
+// A module may use registerDashboardTab (a tab in the Dashboard tab row),
+// registerMenuPage (a button in the left-hand menu with its own route) or both.
+// Since core v0.1.312:
+//   - the two with the SAME label are ONE page, with one menu entry. Core draws
+//     the tab's component (the page's only if just the page has hostsParts).
+//   - with different labels they are two pages.
+//   - a menu page that is not fullscreen is drawn under the Dashboard tab row
+//     at its own path.
+// This template registers both with the same label and the same Dashboard
+// component (see frontend/components/Dashboard.js - the module's own tab bar,
+// styled per docs/MFF-Core_module-ui-guide.md): the menu page gives it its own
+// path. Delete whichever this module doesn't need.
 //
 // `position` below is NOT part of coreApi today - registerDashboardTab only
 // reads {key, label, component}, so this field is currently a no-op. It's
