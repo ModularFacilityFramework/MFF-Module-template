@@ -45,10 +45,12 @@ const saveButtonStyle = { padding: '5px 10px', color: 'var(--on-chrome)', border
 const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0 0 0 10px', borderRadius: '3px', fontSize: '11px', color: 'var(--on-chrome)', backgroundColor: 'var(--status-ok)' };
 
 function PageAccessTab({ coreApi }) {
-  const { api, useAuth, useRoles, usePageState, useSortedRows } = coreApi;
+  const { api, usePageState, useSortedRows } = coreApi;
   const { SortHeader } = coreApi.ui;
-  const { userData } = useAuth();
-  const { canManageUsers } = useRoles(userData);
+  // Whether the server will accept a save from this user; null while asking.
+  // Never guess it from role names: canManageUsers, for one, also covers
+  // facility staff, whom the server refuses.
+  const [canSave, setCanSave] = useState(null);
   const [pages, setPages] = useState([]);
   const [roles, setRoles] = useState([]);
   const [savedAccess, setSavedAccess] = useState({});
@@ -68,11 +70,20 @@ function PageAccessTab({ coreApi }) {
       .finally(() => setLoading(false));
   }, [api]);
 
+  // A 403 (or any failure) means read-only.
+  useEffect(() => {
+    api.get('/example/page-access/can-save')
+      .then(() => setCanSave(true))
+      .catch(() => setCanSave(false));
+  }, [api]);
+
   // What the grid shows and what Save sends: the draft when there is one
   // (cleaned of pages/roles that no longer exist), else the saved config.
+  // Someone who cannot save is shown the saved config only, never an old draft
+  // that would look as if it were in force.
   const access = useMemo(
-    () => (draft ? sanitizeDraft(draft, pages, roles) : savedAccess),
-    [draft, pages, roles, savedAccess]
+    () => (canSave && draft ? sanitizeDraft(draft, pages, roles) : savedAccess),
+    [canSave, draft, pages, roles, savedAccess]
   );
 
   // Every table sorts through core's shared helper. Columns get raw values
@@ -85,7 +96,7 @@ function PageAccessTab({ coreApi }) {
   const table = useSortedRows(pages, columns, { rememberAs: TABLE_KEY, defaultSort: null });
 
   function toggleRole(pageKey, role) {
-    if (!canManageUsers) return;
+    if (!canSave) return;
     setSaved(false);
     const current = access[pageKey] || [];
     const next = current.includes(role) ? current.filter(r => r !== role) : [...current, role];
@@ -101,12 +112,12 @@ function PageAccessTab({ coreApi }) {
       .finally(() => setSaving(false));
   }
 
-  if (loading) return <div style={loadingStyle}>Loading...</div>;
+  if (loading || canSave === null) return <div style={loadingStyle}>Loading...</div>;
   if (error) return <div style={errorStyle}>{error}</div>;
 
   return (
     <div>
-      {!canManageUsers && <p style={hintStyle}>Read-only - only staff-level users in this module can change page access.</p>}
+      {!canSave && <p style={hintStyle}>Read-only - you cannot change page access.</p>}
       <div style={wrapperStyle}>
         <table style={tableStyle}>
           <thead style={theadStyle}>
@@ -123,7 +134,7 @@ function PageAccessTab({ coreApi }) {
                 <td style={tdStyle}>{page.label}</td>
                 {roles.map(role => (
                   <td key={role} style={tdStyle}>
-                    <input type="checkbox" checked={(access[page.key] || []).includes(role)} disabled={!canManageUsers} onChange={() => toggleRole(page.key, role)} />
+                    <input type="checkbox" checked={(access[page.key] || []).includes(role)} disabled={!canSave} onChange={() => toggleRole(page.key, role)} />
                   </td>
                 ))}
               </tr>
@@ -131,7 +142,7 @@ function PageAccessTab({ coreApi }) {
           </tbody>
         </table>
       </div>
-      {canManageUsers && (
+      {canSave && (
         <div>
           <button style={saveButtonStyle} onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
           {saved && <span style={savedChipStyle}>Saved</span>}
