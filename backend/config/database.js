@@ -15,7 +15,8 @@ function createPool(config) {
     const message = `Module database is not configured: missing ${missing.join(', ')} from coreApi.getModuleConfig()`;
     console.error(message);
     // No fallback of any kind (never core's own pool): every attempt to use
-    // the database fails with the reason instead.
+    // the database fails with the reason instead (routes log it and answer
+    // with a short message, see ../utils/fail.js).
     return { getConnection: () => Promise.reject(new Error(message)) };
   }
 
