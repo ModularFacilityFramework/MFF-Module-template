@@ -4,6 +4,7 @@
 // non-staff roles. Everything this module needs from core comes through
 // coreApi - see docs/MFF-Core_module-core-api.md for the full contract.
 const express = require('express');
+const fail = require('../utils/fail');
 
 const KNOWN_PAGES = [
   { key: 'overview', label: 'Overview' }
@@ -35,14 +36,14 @@ module.exports = function buildRouter(coreApi) {
       }
       res.json({ pages: KNOWN_PAGES, roles, access });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch page access', message: err.message });
+      fail(res, 'Failed to fetch page access', err);
     } finally {
       if (conn) conn.release();
     }
   });
 
   router.put('/page-access', coreApi.authenticateToken, mayEdit, async (req, res) => {
-    const { access } = req.body;
+    const { access } = req.body || {};
     if (!access || typeof access !== 'object') return res.status(400).json({ error: 'access object is required' });
 
     let conn;
@@ -61,8 +62,10 @@ module.exports = function buildRouter(coreApi) {
       await conn.commit();
       res.json({ success: true });
     } catch (err) {
-      if (conn) await conn.rollback();
-      res.status(500).json({ error: 'Failed to update page access', message: err.message });
+      // A rollback can itself fail (lost connection); that must not replace
+      // the answer or reach Express's own error page.
+      if (conn) await conn.rollback().catch(rollbackErr => console.error('Rollback failed:', rollbackErr));
+      fail(res, 'Failed to update page access', err);
     } finally {
       if (conn) conn.release();
     }

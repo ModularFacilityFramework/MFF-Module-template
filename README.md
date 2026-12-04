@@ -34,7 +34,11 @@ docs/                       # symlink to mff-core's own docs/ (a shared space co
 
 ## Database and configuration
 
-A module has no `.env` of its own and never reads one. Core holds its settings and database credentials; the module gets them from `coreApi.getModuleConfig()` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, prefix already stripped). `backend/index.js` builds the pool inside `register(coreApi)` with `createPool()` from `backend/config/database.js`. If a key is missing, one log line names it and database routes answer with that reason. A changed value needs a backend restart.
+A module has no `.env` of its own and never reads one. Core holds its settings and database credentials; the module gets them from `coreApi.getModuleConfig()` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, prefix already stripped). `backend/index.js` builds the pool inside `register(coreApi)` with `createPool()` from `backend/config/database.js`. If a key is missing, one log line names it and database routes answer `500` with a short message; the reason is in the server log. A changed value needs a backend restart.
+
+## Errors
+
+Never send error details to the caller: no `err.message`, stack, query or path. Database and system errors can name hosts, users and tables. In a route's `catch`, call `fail(res, 'Failed to do X', err)` from `backend/utils/fail.js`: the caller gets `500` with `{ "error": "Failed to do X" }`, and the details are logged on the server under the module's id. Read the body as `req.body || {}`, so a request without one cannot end in Express's own error page.
 
 ## Permissions: the screen matches the server
 
