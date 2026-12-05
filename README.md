@@ -141,6 +141,10 @@ The template does not set it: leave it out unless your module belongs inside ano
 - A user who has the child but not the parent sees it as a normal module.
 - The parent needs no code. It may choose which of its pages hosts the children with `hostsParts: true` on one entry (default: its first Dashboard tab, else its first menu page).
 
+## Calling another module (`optionalCalls`, optional)
+
+From core v0.1.316 the manifest key `optionalCalls` lets a module make delegated calls to another module **without** requiring it (`requires` stays for modules this one cannot work without). `coreApi.callModule` to a module that is not installed also returns `notInstalled: true`, so handle that answer. The template does not set the key. Its format is core's contract: see `docs/MFF-Core_module-manifest.md`.
+
 ## Installing into a real mff-core checkout
 
 How installing/updating actually works is core's own mechanism — see `docs/MFF-Core_module-database-provisioning.md`. `docs/MFF-Module-template_install.md` only covers why this repo has no install script of its own.
