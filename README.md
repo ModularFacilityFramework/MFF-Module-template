@@ -117,7 +117,7 @@ The user's rule: every module writes user help, and updates it with every new or
 
 **In code** (core v0.1.303 or later):
 
-- The Help tab needs no code: it appears once the files exist.
+- Help needs no code: it appears once the module `help` is installed and holds `docs/help/<your id>/`. Without `help` there is no Help tab, "?" or tip (`HelpTip` still shows its children).
 - `coreApi.ui.HelpIcon` (`module`, `page`, `anchor`, `label`) is a "?" for an inner tab or section; it draws nothing until its page exists. `frontend/components/Dashboard.js` shows it for the inner tab in view.
 - `coreApi.ui.HelpTip` (`module`, `tab`, `tipKey`, `anchor`) wraps a field or column label; without a tip it draws the children unchanged. In a sortable column give `SortHeader` a `label` too. `frontend/components/PageAccessTab.js` shows both; its tip keys are `page` and `allow` under `## page-access`.
 - Guard both for an older core, as those two files do.
