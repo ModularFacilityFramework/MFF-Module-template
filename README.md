@@ -25,11 +25,12 @@ There is no local dev harness and no `npm run dev`: to run and test the module, 
 module.manifest.json    # id, label, version, tablePrefix, mountPath - single source of truth
 backend/                 # this module's real Express router + own DB tables
 frontend/                 # this module's real React components
-docs/                       # symlink to mff-core's own docs/ (a shared space core and every
-                            # module link to) - this repo's own docs live there too, prefixed
-                            # MFF-Module-template_*.md: module-manifest.md, install.md,
+docs/                       # symlink to ../MFF-Module-Help-Documentation/docs, the shared docs
+                            # core and every module link to (read-only from here; changes go
+                            # through mff-help-documentation). This repo's own docs are the
+                            # MFF-Module-template_*.md files there: module-manifest.md, install.md,
                             # dev-setup.md. coreApi/manifest-schema/UI-guide are core's own
-                            # MFF-Core_*.md files in that same shared folder, not duplicated here.
+                            # MFF-Core_*.md files in that same folder, not duplicated here.
 ```
 
 ## Database and configuration
@@ -105,7 +106,7 @@ See `docs/MFF-Module-template_module-manifest.md`.
 
 The user's rule: every module writes user help, and updates it with every new or changed feature. A feature is not finished until its help is written or updated.
 
-**Step: write `docs/help/<module id>/` through `mff-docs`.** Read `docs/help/README.md` first (the format and rules) and start from `docs/help/template.md`. Never create or edit files under `docs/` yourself: send the text to `mff-docs`, which adds, commits and pushes it.
+**Step: write `docs/help/<module id>/` through `mff-help-documentation`.** Read `docs/help/README.md` first (the format and rules) and start from `docs/help/template.md`. Never create or edit files under `docs/` yourself: send the text to `mff-help-documentation`, which adds, commits and pushes it.
 
 - Write for facility users in plain language; this is not developer documentation.
 - Start with `overview.md`, then one page per tab or inner tab, plus `tips.md`, `faq.md` and `whats-new.md` (newest first, `## dd/MM/yyyy (version x.y.z)`).
