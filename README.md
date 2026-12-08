@@ -56,14 +56,27 @@ The user's rule: there is **one** access mechanism, core's Access page. A module
 
 - **The whole module needs no code.** Core hides it from everyone not granted and refuses its API before your router runs. A newly installed module is closed until an administrator grants it. Do not build a "no access" page for this.
 - **Pages and levels (core v0.1.328).** `module.manifest.json` has `"accessLevels": true` and one entry per page in `"pages"`, so an administrator can give each page read or write. What a page gives the module's users before anyone changes it: read; write if its entry says `"openByDefault": true` (use that only for a page where everyone may change things); nothing if it says `"admin": true` (setup and administration pages). Developers and administrators always have write. **A restricted action belongs on a page that is not `openByDefault`**, or every user of the module can do it: when you replace an old `checkRole` with page access, check this. The template's `overview` page is not `openByDefault`, because adding is meant to be granted. A tab's key is its page key (lowercase, digits and `_`).
-- **Web:** `const { loading, pages, canWrite } = coreApi.useModuleAccess('<id>')`. Show only the tabs in `pages`, and hide or disable every edit control when `canWrite(pageKey)` is false. An older core has no `canWrite`: treat that as true. `frontend/components/Dashboard.js` passes it to each tab, and `OverviewTab.js` hides its form with it. For a whole separate tab or page, pass `pageKey` to its registration.
+- **Web:** `const { loading, pages, canWrite } = coreApi.useModuleAccess('<id>')`. Show only the tabs in `pages`, and hide or disable every edit control when `canWrite(pageKey)` is false. An older core has no `canWrite`: treat that as true. For a whole separate tab or page, pass `pageKey` to its registration.
 - **Backend:** guard every route with `coreApi.requirePage(pageKey)`, after `coreApi.authenticateToken`, as `backend/routes/exampleRoutes.js` does. Core then wants read for a `GET` and write for anything else, and someone who may only look (write nowhere) gets `403` on every change. A `POST`/`PUT` that only looks goes in the manifest's `"readRoutes": [{ "method": "POST", "path": "/search" }]` (paths relative to your mount); a `GET` that changes something uses `requirePage(key, { level: 'write' })`, its only option. To ask inside a handler, use `coreApi.hasPage(req.user, 'overview')`, with `{ level: 'write' }` to ask for write. `coreApi.pageLevels === true` when core has levels. See `docs/MFF-Core_module-access.md`.
 - **Do not call `coreApi.registerAccessRestriction`** (deprecated, core v0.1.323).
 - **Finer rules than read and write** (for example, who may approve) are not page access: check them on the server route. A `checkRole` that guards a page's data must include both `'developer'` and `'administrator'`. Never offer a button or form the server will refuse; hiding a control is not security.
 
+A write-access check is written like this. The template's screen has no edit control, so this is not in its code:
+
+```js
+// Web, in a component: show an edit control only with write access.
+const { canWrite } = coreApi.useModuleAccess('example');
+const mayWrite = canWrite ? canWrite('overview') : true; // older core: no canWrite
+// ...
+{mayWrite && <button onClick={save}>Save</button>}
+
+// Backend: the guard is what protects the data. For a POST it asks for write.
+router.post('/things', coreApi.authenticateToken, coreApi.requirePage('overview'), handler);
+```
+
 ## Page state persistence
 
-Every page, tab and sub-tab must keep its state when the user leaves and comes back, or reloads: selected tab, selected year/project/item, filters, search, sort, open/collapsed sections, and unsaved drafts. Use `coreApi.usePageState(key, defaultValue, validate?)` (returns `[value, setValue, reset]`; per user, survives reload and logout) with keys named `<moduleId>.<page>.<what>`; see "`usePageState`" in `docs/MFF-Core_module-core-api.md`. `frontend/components/Dashboard.js` remembers the selected tab. `OverviewTab.js` keeps its unsaved new name as a draft in `usePageState` and calls `reset()` after saving. Test leave, return and reload before calling a page finished.
+Every page, tab and sub-tab must keep its state when the user leaves and comes back, or reloads: selected tab, selected year/project/item, filters, search, sort, open/collapsed sections, and unsaved drafts. Use `coreApi.usePageState(key, defaultValue, validate?)` (returns `[value, setValue, reset]`; per user, survives reload and logout) with keys named `<moduleId>.<page>.<what>`; see "`usePageState`" in `docs/MFF-Core_module-core-api.md`. `frontend/components/Dashboard.js` remembers the selected tab. For an unsaved draft, keep it in `usePageState(key, null, validate)` and call `reset()` after saving. Test leave, return and reload before calling a page finished.
 
 ## Sortable tables
 
@@ -72,6 +85,13 @@ Every table, in every module, gets two sort buttons per data column (ascending a
 ## No "are you sure" popups
 
 The user's rule: Save, Rename, Run, Apply and every other ordinary action happens at once, with no confirmation popup. Show an error only when the server really refuses. A confirmation is allowed only for a **permanent delete** (data that cannot be recovered). The template has no popups.
+
+## Build only what was asked
+
+The user's rules:
+
+- Build only what the user asked for. No extra features, buttons or behaviours of your own: propose them to `master` instead.
+- Nothing opens in a new browser tab or window (no `target="_blank"`, no `window.open`, no "Open in new tab"). Only Desk may. An external link may stay as a plain link the user clicks.
 
 ## Theme and layout
 
@@ -108,7 +128,7 @@ From core v0.1.266, open MFF pages reload themselves after a core or module upda
 - an embedded application with unsaved work;
 - forms that are not in page state.
 
-Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: its one form keeps its draft in `usePageState` and saves through `coreApi.api`.
+Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it has no forms and talks to the server through `coreApi.api`.
 
 Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`; `reason` is shown to the person. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
 
@@ -133,7 +153,7 @@ The user's rule: every module writes user help, and updates it with every new or
 
 - Help needs no code: it appears once the module `help` is installed and holds `docs/help/<your id>/`. Without `help` there is no Help tab, "?" or tip (`HelpTip` still shows its children).
 - `coreApi.ui.HelpIcon` (`module`, `page`, `anchor`, `label`) is a "?" for an inner tab or section; it draws nothing until its page exists. `frontend/components/Dashboard.js` shows it for the inner tab in view.
-- `coreApi.ui.HelpTip` (`module`, `tab`, `tipKey`, `anchor`) wraps a field or column label; without a tip it draws the children unchanged. In a sortable column give `SortHeader` a `label` too. `frontend/components/OverviewTab.js` shows both; its tip keys are `new_name`, `name` and `added` under `## overview`.
+- `coreApi.ui.HelpTip` (`module`, `tab`, `tipKey`, `anchor`) wraps a field or column label; without a tip it draws the children unchanged. In a sortable column give `SortHeader` a `label` too. `frontend/components/OverviewTab.js` shows both; its tip keys are `name` and `added` under `## overview`.
 - Guard both for an older core, as those two files do.
 - `HelpTip` is safe inside a wrapping `<label>`. `HelpIcon` is a `<button>`, so keep it outside one.
 - `coreApi.openHelp(module, page, anchor)` opens the help panel from code.

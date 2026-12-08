@@ -13,8 +13,8 @@
 // key in module.manifest.json "pages" (lowercase, digits and _ only).
 //
 // Access is decided on core's Access page and nowhere else: this file only asks
-// core which pages this user has, and whether they may write. Never add a role
-// list, setting or table of your own for it - see README, "Access".
+// core which pages this user has. Never add a role list, setting or table of
+// your own for it - see README, "Access" (also how to check write access).
 import React from 'react';
 import manifest from '../../module.manifest.json';
 import OverviewTab from './OverviewTab';
@@ -62,8 +62,7 @@ const noteStyle = { color: 'var(--ink-muted)', fontStyle: 'italic' };
 function Dashboard({ coreApi }) {
   const { usePageState, useModuleAccess } = coreApi;
   // pages: the declared pages this user has (null = none declared).
-  // canWrite(pageKey): may they change things there (core v0.1.328).
-  const { loading, pages, canWrite } = useModuleAccess(manifest.id);
+  const { loading, pages } = useModuleAccess(manifest.id);
   const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || NoHelpIcon;
 
   // The selected tab is remembered per user (survives leaving the page, a
@@ -77,8 +76,6 @@ function Dashboard({ coreApi }) {
   const currentTab = tabs.find(t => t.key === activeTab) || tabs[0];
   if (!currentTab) return <div style={noteStyle}>No page of this module is open to you.</div>;
   const ActiveComponent = currentTab.component;
-  // An older core has no canWrite: treat that as "may write".
-  const mayWrite = canWrite ? canWrite(currentTab.key) : true;
 
   return (
     <div>
@@ -98,7 +95,7 @@ function Dashboard({ coreApi }) {
           <HelpIcon module={manifest.id} page={currentTab.key} label={currentTab.label} />
         </span>
       </div>
-      <ActiveComponent coreApi={coreApi} canWrite={mayWrite} />
+      <ActiveComponent coreApi={coreApi} />
     </div>
   );
 }
