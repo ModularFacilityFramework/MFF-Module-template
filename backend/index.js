@@ -5,7 +5,6 @@ const express = require('express');
 const manifest = require('../module.manifest.json');
 const { createPool } = require('./config/database');
 const buildExampleRouter = require('./routes/exampleRoutes');
-const buildPageAccessRouter = require('./routes/pageAccessRoutes');
 
 module.exports = function register(coreApi) {
   // This module's own pool replaces core's, built from the credentials core
@@ -13,7 +12,6 @@ module.exports = function register(coreApi) {
   const moduleApi = { ...coreApi, pool: createPool(coreApi.getModuleConfig()) };
   const router = express.Router();
   router.use(buildExampleRouter(moduleApi));
-  router.use(buildPageAccessRouter(moduleApi));
   return {
     router,
     moduleId: manifest.id,

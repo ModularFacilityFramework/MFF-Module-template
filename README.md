@@ -41,23 +41,21 @@ A module has no `.env` of its own and never reads one. Core holds its settings a
 
 Never send error details to the caller: no `err.message`, stack, query or path. Database and system errors can name hosts, users and tables. In a route's `catch`, call `fail(res, 'Failed to do X', err)` from `backend/utils/fail.js`: the caller gets `500` with `{ "error": "Failed to do X" }`, and the details are logged on the server under the module's id. Read the body as `req.body || {}`, so a request without one cannot end in Express's own error page.
 
-## Permissions: the screen matches the server
+## Access: core's Access page only
 
-Never offer a tab, button or form that the server will refuse. Wherever the UI is gated on `canManageUsers` or on a list of roles, check it against the roles its server route accepts. Where they differ, **change the UI to match the server; never widen the server** to fit the UI.
+The user's rule: there is **one** access mechanism, core's Access page. A module keeps no page-access setting, gate, role list, table or Setup option of its own, and the template has none. Developers and administrators always have access.
 
-- `canManageUsers` covers `developer`, `administrator`, `facility_manager` and `facility_staff`. It is a convenience for core's own pages, not a statement about your module's routes.
-- Better than repeating a role list in the UI, ask the server: guard the route and a small "may I?" route with one shared `coreApi.checkRole(...)` middleware, and show the control only when that probe succeeds. Core's superuser role and "view as" then apply too. The template does this for saving page access (`backend/routes/pageAccessRoutes.js`, `GET /page-access/can-save`, and `frontend/components/PageAccessTab.js`).
-- Someone who cannot save sees what is saved, never an old unsaved draft.
-- Hiding a control is not security: every route that changes or reveals something keeps its own server check.
-- When who can do something changes, update the help too.
+- **The whole module needs no code.** Core hides it from everyone not granted and refuses its API before your router runs. A newly installed module is closed until an administrator grants it. Do not build a "no access" page for this.
+- **Only if parts of the module need separate access:** declare them as `"pages": [{ "key": "run", "label": "Run" }]` in `module.manifest.json`, so core's Access page can grant each one. Pass `pageKey` to the registration for a whole tab or page; for inner tabs, show only those in `coreApi.useModuleAccess('<id>').pages` (`null` = no pages declared). Guard their routes with `coreApi.requirePage('run')`, after `coreApi.authenticateToken`. See `docs/MFF-Core_module-access.md`.
+- **Actions inside a page** (who may add, change or approve) are not page access: check them on the server route, as `backend/routes/exampleRoutes.js` does for adding a thing. Never offer a button or form the server will refuse. Rather than repeating a role list in the UI, guard the route and a small "may I?" route with one shared middleware and show the control only when that probe succeeds. Hiding a control is not security.
 
 ## Page state persistence
 
-Every page, tab and sub-tab must keep its state when the user leaves and comes back, or reloads: selected tab, selected year/project/item, filters, search, sort, open/collapsed sections, and unsaved drafts. Use `coreApi.usePageState(key, defaultValue, validate?)` (returns `[value, setValue, reset]`; per user, survives reload and logout) with keys named `<moduleId>.<page>.<what>`; see "`usePageState`" in `docs/MFF-Core_module-core-api.md`. The template shows both patterns: `frontend/components/Dashboard.js` remembers the selected tab, and `frontend/components/PageAccessTab.js` keeps its unsaved edits as a draft and calls `reset()` after saving. Test leave, return and reload before calling a page finished.
+Every page, tab and sub-tab must keep its state when the user leaves and comes back, or reloads: selected tab, selected year/project/item, filters, search, sort, open/collapsed sections, and unsaved drafts. Use `coreApi.usePageState(key, defaultValue, validate?)` (returns `[value, setValue, reset]`; per user, survives reload and logout) with keys named `<moduleId>.<page>.<what>`; see "`usePageState`" in `docs/MFF-Core_module-core-api.md`. `frontend/components/Dashboard.js` remembers the selected tab. For an unsaved draft, keep it in `usePageState(key, null, validate)` and call `reset()` after saving. Test leave, return and reload before calling a page finished.
 
 ## Sortable tables
 
-Every table, in every module, gets two sort buttons per data column (ascending and descending), natural order, and a sort choice saved per user. Use core's shared helpers, never your own: `coreApi.useSortedRows(rows, columns, { rememberAs: '<moduleId>.<page>.<table>', defaultSort })` and `<coreApi.ui.SortHeader table={table} column="name">`, then render `table.rows`. Give columns raw values (not formatted cell text), and call the hook before any early return. See "Sortable tables" in `docs/MFF-Core_module-core-api.md`; `frontend/components/PageAccessTab.js` is the template's example. Needs core v0.1.223 or later.
+Every table, in every module, gets two sort buttons per data column (ascending and descending), natural order, and a sort choice saved per user. Use core's shared helpers, never your own: `coreApi.useSortedRows(rows, columns, { rememberAs: '<moduleId>.<page>.<table>', defaultSort })` and `<coreApi.ui.SortHeader table={table} column="name">`, then render `table.rows`. Give columns raw values (not formatted cell text), and call the hook before any early return. See "Sortable tables" in `docs/MFF-Core_module-core-api.md`; `frontend/components/OverviewTab.js` is the template's example. Needs core v0.1.223 or later.
 
 ## Theme and layout
 
@@ -94,7 +92,7 @@ From core v0.1.266, open MFF pages reload themselves after a core or module upda
 - an embedded application with unsaved work;
 - forms that are not in page state.
 
-Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it saves through `coreApi.api` and keeps its unsaved draft in `usePageState`.
+Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it has no forms and talks to the server through `coreApi.api`.
 
 Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`; `reason` is shown to the person. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
 
@@ -113,13 +111,13 @@ The user's rule: every module writes user help, and updates it with every new or
 - **The docs repo is public.** Put no addresses, host names, account names, server paths, passwords or security details in help, not even in staff-only blocks.
 - Dates are day month year here too.
 
-**Every page, tab, field and warning has help** in `docs/help/<module id>/`. Name each page's file after its tab key (the registered key, or an inner tab key such as `page-access.md`); tips for fields and columns go in `tips.md` under `## <tab key>`.
+**Every page, tab, field and warning has help** in `docs/help/<module id>/`. Name each page's file after its tab key (the registered key, or an inner tab key such as `overview.md`); tips for fields and columns go in `tips.md` under `## <tab key>`.
 
 **In code** (core v0.1.303 or later):
 
 - Help needs no code: it appears once the module `help` is installed and holds `docs/help/<your id>/`. Without `help` there is no Help tab, "?" or tip (`HelpTip` still shows its children).
 - `coreApi.ui.HelpIcon` (`module`, `page`, `anchor`, `label`) is a "?" for an inner tab or section; it draws nothing until its page exists. `frontend/components/Dashboard.js` shows it for the inner tab in view.
-- `coreApi.ui.HelpTip` (`module`, `tab`, `tipKey`, `anchor`) wraps a field or column label; without a tip it draws the children unchanged. In a sortable column give `SortHeader` a `label` too. `frontend/components/PageAccessTab.js` shows both; its tip keys are `page` and `allow` under `## page-access`.
+- `coreApi.ui.HelpTip` (`module`, `tab`, `tipKey`, `anchor`) wraps a field or column label; without a tip it draws the children unchanged. In a sortable column give `SortHeader` a `label` too. `frontend/components/OverviewTab.js` shows both; its tip keys are `name` and `added` under `## overview`.
 - Guard both for an older core, as those two files do.
 - `HelpTip` is safe inside a wrapping `<label>`. `HelpIcon` is a `<button>`, so keep it outside one.
 - `coreApi.openHelp(module, page, anchor)` opens the help panel from code.

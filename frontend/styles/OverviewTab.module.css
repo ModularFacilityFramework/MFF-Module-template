@@ -14,3 +14,21 @@
 .error {
   color: var(--danger);
 }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.table thead {
+  background-color: var(--surface-alt);
+}
