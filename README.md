@@ -69,6 +69,10 @@ Every page, tab and sub-tab must keep its state when the user leaves and comes b
 
 Every table, in every module, gets two sort buttons per data column (ascending and descending), natural order, and a sort choice saved per user. Use core's shared helpers, never your own: `coreApi.useSortedRows(rows, columns, { rememberAs: '<moduleId>.<page>.<table>', defaultSort })` and `<coreApi.ui.SortHeader table={table} column="name">`, then render `table.rows`. Give columns raw values (not formatted cell text), and call the hook before any early return. See "Sortable tables" in `docs/MFF-Core_module-core-api.md`; `frontend/components/OverviewTab.js` is the template's example. Needs core v0.1.223 or later.
 
+## No "are you sure" popups
+
+The user's rule: Save, Rename, Run, Apply and every other ordinary action happens at once, with no confirmation popup. Show an error only when the server really refuses. A confirmation is allowed only for a **permanent delete** (data that cannot be recovered). The template has no popups.
+
 ## Theme and layout
 
 The user's order (03/12/2026, core v0.1.275): every module uses core's Compact rows + Focus layout. Details are in `docs/MFF-Core_module-ui-guide.md` ("Theme and layout", "Colours") and `docs/MFF-Core_module-core-api.md` ("Theme and layout").
