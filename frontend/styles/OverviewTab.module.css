@@ -32,3 +32,41 @@
 .table thead {
   background-color: var(--surface-alt);
 }
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--page-padding);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.form label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form input {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.form button {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--brand);
+  color: var(--on-chrome);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

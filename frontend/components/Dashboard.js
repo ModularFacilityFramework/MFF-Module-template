@@ -9,12 +9,12 @@
 // docs/MFF-Core_module-ui-guide.md, "Theme and layout" and "Colours".
 //
 // Add a new tab here for every real page/section this module grows -
-// OverviewTab is this template's one example tab.
+// OverviewTab is this template's one example tab. A tab's key is also its page
+// key in module.manifest.json "pages" (lowercase, digits and _ only).
 //
-// Who can see this module is decided on core's Access page and nowhere else:
-// core hides the module and refuses its API to everyone not granted, so there
-// is no access code here. Never add a role list, setting or table of your own
-// for it - see README, "Access".
+// Access is decided on core's Access page and nowhere else: this file only asks
+// core which pages this user has, and whether they may write. Never add a role
+// list, setting or table of your own for it - see README, "Access".
 import React from 'react';
 import manifest from '../../module.manifest.json';
 import OverviewTab from './OverviewTab';
@@ -57,8 +57,13 @@ function tabStyle(isActive) {
   };
 }
 
+const noteStyle = { color: 'var(--ink-muted)', fontStyle: 'italic' };
+
 function Dashboard({ coreApi }) {
-  const { usePageState } = coreApi;
+  const { usePageState, useModuleAccess } = coreApi;
+  // pages: the declared pages this user has (null = none declared).
+  // canWrite(pageKey): may they change things there (core v0.1.328).
+  const { loading, pages, canWrite } = useModuleAccess(manifest.id);
   const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || NoHelpIcon;
 
   // The selected tab is remembered per user (survives leaving the page, a
@@ -66,13 +71,19 @@ function Dashboard({ coreApi }) {
   // Key shape: <moduleId>.<page>.<what>.
   const [activeTab, setActiveTab] = usePageState(`${manifest.id}.dashboard.tab`, 'overview', TAB_KEYS);
 
-  const currentTab = TABS.find(t => t.key === activeTab) || TABS[0];
+  if (loading) return <div style={noteStyle}>Loading...</div>;
+  const tabs = TABS.filter(t => !pages || pages.includes(t.key));
+  // A saved tab this user no longer has falls back to their first one.
+  const currentTab = tabs.find(t => t.key === activeTab) || tabs[0];
+  if (!currentTab) return <div style={noteStyle}>No page of this module is open to you.</div>;
   const ActiveComponent = currentTab.component;
+  // An older core has no canWrite: treat that as "may write".
+  const mayWrite = canWrite ? canWrite(currentTab.key) : true;
 
   return (
     <div>
       <div style={tabBarStyle}>
-        {TABS.map(tab => (
+        {tabs.map(tab => (
           <div
             key={tab.key}
             style={tabStyle(tab.key === currentTab.key)}
@@ -87,7 +98,7 @@ function Dashboard({ coreApi }) {
           <HelpIcon module={manifest.id} page={currentTab.key} label={currentTab.label} />
         </span>
       </div>
-      <ActiveComponent coreApi={coreApi} />
+      <ActiveComponent coreApi={coreApi} canWrite={mayWrite} />
     </div>
   );
 }

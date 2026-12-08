@@ -8,8 +8,13 @@ const fail = require('../utils/fail');
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
 
-  // GET /api/example/things - any authenticated user
-  router.get('/things', coreApi.authenticateToken, async (req, res) => {
+  // Access is core's, set on its Access page. Guard each route with the page it
+  // belongs to (module.manifest.json "pages"): with "accessLevels", core wants
+  // read for a GET and write for anything else. No role list of your own.
+  const overview = coreApi.requirePage('overview');
+
+  // GET /api/example/things - needs read on the Overview page
+  router.get('/things', coreApi.authenticateToken, overview, async (req, res) => {
     let conn;
     try {
       conn = await coreApi.pool.getConnection();
@@ -25,10 +30,8 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/example/things - an action only some roles may do (checkRole).
-  // This is not page access: who can open the module is core's Access page,
-  // checked by core before this router runs.
-  router.post('/things', coreApi.authenticateToken, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
+  // POST /api/example/things - needs write on the Overview page
+  router.post('/things', coreApi.authenticateToken, overview, async (req, res) => {
     // req.body is undefined when a request sends no JSON.
     const { name } = req.body || {};
     if (!name) return res.status(400).json({ error: 'name is required' });
