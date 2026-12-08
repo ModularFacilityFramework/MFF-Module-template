@@ -130,7 +130,7 @@ From core v0.1.266, open MFF pages reload themselves after a core or module upda
 
 Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it has no forms and talks to the server through `coreApi.api`.
 
-Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`; `reason` is shown to the person. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
+Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`. From core v0.1.342 the reload is silent (no banner, no "Reload now" button): `reason` is not shown and nobody can override a hold, so hold only while a reload would really lose work and release as soon as it would not. Never show a "reload the page" message after an update. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
 
 ## Renaming this into a real module
 
