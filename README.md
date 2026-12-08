@@ -37,6 +37,15 @@ docs/                       # symlink to ../MFF-Module-Help-Documentation/docs, 
 
 A module has no `.env` of its own and never reads one. Core holds its settings and database credentials; the module gets them from `coreApi.getModuleConfig()` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, prefix already stripped). `backend/index.js` builds the pool inside `register(coreApi)` with `createPool()` from `backend/config/database.js`. If a key is missing, one log line names it and database routes answer `500` with a short message; the reason is in the server log. A changed value needs a backend restart.
 
+## Store user ids, never usernames
+
+Administrators can rename users (core v0.1.327), so store the user's id, as `example_things.owner_id` does, and look the name up when you show it. `coreApi.onUsernameChange(({ userId, from, to, dryRun }) => ...)` is only for the exception, a module that cannot avoid keeping a name (for example in a folder name):
+
+- with `dryRun`, change nothing, and return `{ refuse: 'why' }` to block the rename;
+- otherwise follow the new name; throwing undoes the rename.
+
+Older cores do not have it, so test `typeof coreApi.onUsernameChange === 'function'` first.
+
 ## Errors
 
 Never send error details to the caller: no `err.message`, stack, query or path. Database and system errors can name hosts, users and tables. In a route's `catch`, call `fail(res, 'Failed to do X', err)` from `backend/utils/fail.js`: the caller gets `500` with `{ "error": "Failed to do X" }`, and the details are logged on the server under the module's id. Read the body as `req.body || {}`, so a request without one cannot end in Express's own error page.
