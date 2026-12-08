@@ -30,7 +30,12 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/example/things - needs write on the Overview page
+  // POST /api/example/things - needs write on the Overview page.
+  // Adding is a restricted action, so that page is NOT "openByDefault" in
+  // module.manifest.json: by default the module's users may only look, and may
+  // add once granted write. "openByDefault": true would let every one of them
+  // add. Never put a restricted action on such a page; if others should not
+  // even see it, put it on a page marked "admin": true.
   router.post('/things', coreApi.authenticateToken, overview, async (req, res) => {
     // req.body is undefined when a request sends no JSON.
     const { name } = req.body || {};
