@@ -14,8 +14,15 @@ import manifest from '../../module.manifest.json';
 // docs/MFF-Core_module-core-api.md.
 const TABLE_KEY = `${manifest.id}.overview.things`;
 
-// Raw values for sorting, never the formatted cell text.
-const COLUMNS = { name: t => t.name, added: t => t.created_at };
+// Raw values for sorting, never the formatted cell text. A date column gives
+// the raw date (Date, ISO text or milliseconds) with type 'date': never the
+// dd/MM/yyyy text, and never a sort of your own.
+const COLUMNS = {
+  name: t => t.name,
+  added: { value: t => t.created_at, type: 'date' }
+};
+// Newest first, by the real date (the server's ORDER BY is on the same column).
+const DEFAULT_SORT = { column: 'added', direction: 'desc' };
 
 // Stand-in for a core without user help (before v0.1.303): it draws the
 // children unchanged.
@@ -40,7 +47,7 @@ function OverviewTab({ coreApi }) {
 
   // Every table sorts through core's shared helper. The hook has to run before
   // the early returns below.
-  const table = useSortedRows(things, COLUMNS, { rememberAs: TABLE_KEY, defaultSort: null });
+  const table = useSortedRows(things, COLUMNS, { rememberAs: TABLE_KEY, defaultSort: DEFAULT_SORT });
 
   if (loading) return <div className={styles.loading}>Loading...</div>;
   if (error) return <div className={styles.error}>{error}</div>;

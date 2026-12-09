@@ -80,7 +80,7 @@ Every page, tab and sub-tab must keep its state when the user leaves and comes b
 
 ## Sortable tables
 
-Every table, in every module, gets two sort buttons per data column (ascending and descending), natural order, and a sort choice saved per user. Use core's shared helpers, never your own: `coreApi.useSortedRows(rows, columns, { rememberAs: '<moduleId>.<page>.<table>', defaultSort })` and `<coreApi.ui.SortHeader table={table} column="name">`, then render `table.rows`. Give columns raw values (not formatted cell text), and call the hook before any early return. See "Sortable tables" in `docs/MFF-Core_module-core-api.md`; `frontend/components/OverviewTab.js` is the template's example. Needs core v0.1.223 or later.
+Every table, in every module, gets two sort buttons per data column (ascending and descending), natural order, and a sort choice saved per user. Use core's shared helpers, never your own: `coreApi.useSortedRows(rows, columns, { rememberAs: '<moduleId>.<page>.<table>', defaultSort })` and `<coreApi.ui.SortHeader table={table} column="name">`, then render `table.rows`. Give columns raw values (not formatted cell text), and call the hook before any early return. **A date column** is `{ value: row => row.created_at, type: 'date' }`: the raw `Date`, ISO text or milliseconds, never the `dd/MM/yyyy` text, `localeCompare` or a sort of your own. "Newest first" is `defaultSort: { column: 'added', direction: 'desc' }`, and a server `ORDER BY` behind a list is on the real date column, never a text copy. See "Sortable tables" in `docs/MFF-Core_module-core-api.md`; `frontend/components/OverviewTab.js` is the template's example. Needs core v0.1.223 or later.
 
 ## No "are you sure" popups
 
