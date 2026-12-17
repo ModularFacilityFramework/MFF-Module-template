@@ -93,6 +93,10 @@ The user's rules:
 - Build only what the user asked for. No extra features, buttons or behaviours of your own: propose them to `master` instead.
 - Nothing opens in a new browser tab or window (no `target="_blank"`, no `window.open`, no "Open in new tab"). Only Desk may. An external link may stay as a plain link the user clicks.
 
+## Choosing people
+
+The user's rule: people are chosen only with core's components, never with a module's own list or drop-down. For one person use `coreApi.ui.UserPicker`; for several use `coreApi.ui.PeopleBoxes` (core v0.1.390). `UserPicker mode="multi"`, the people part of `PeopleAndEmails` and `ShareDialog` also show boxes from that version, with the same props. Guard `PeopleBoxes` for an older core. The template chooses no people, so it has no example. See "People, group and job position pickers" in `docs/MFF-Core_module-core-api.md`.
+
 ## Theme and layout
 
 The user's order (03/12/2026, core v0.1.275): every module uses core's Compact rows + Focus layout. Details are in `docs/MFF-Core_module-ui-guide.md` ("Theme and layout", "Colours") and `docs/MFF-Core_module-core-api.md` ("Theme and layout").
