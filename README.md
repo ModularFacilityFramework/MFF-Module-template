@@ -132,6 +132,10 @@ Core already waits for changes and blob downloads sent through its API client, a
 
 Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`. From core v0.1.342 the reload is silent (no banner, no "Reload now" button): `reason` is not shown and nobody can override a hold, so hold only while a reload would really lose work and release as soon as it would not. Never show a "reload the page" message after an update. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
 
+## Daily report
+
+From core v0.1.379 a module can put its part into the daily report. The template already registers it (`backend/index.js`, guarded for an older core) and `backend/dailyReport.js` answers `null`, which means "nothing to say". In a new module, set `area` (`computing`, `prediction`, `data` or `people`; otherwise "Other") and return `{ light, sentence, needs, figures, links, graph }` when there is something to report. The shapes and limits are under "A module's part of the daily report" in `docs/MFF-Core_module-core-api.md`.
+
 ## Renaming this into a real module
 
 See `docs/MFF-Module-template_module-manifest.md`.
