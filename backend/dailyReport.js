@@ -6,8 +6,8 @@
 // `to` are Dates (`to` not included). Answer null while there is nothing to say.
 // `moduleApi` is here so that a real module can read its own tables
 // (moduleApi.pool). Dates in the report's text are written day month year.
-module.exports = function buildDailyReport(moduleApi) { // eslint-disable-line no-unused-vars
-  return async function dailyReport({ day, from, to }) { // eslint-disable-line no-unused-vars
+module.exports = function buildDailyReport(moduleApi) {
+  return async function dailyReport({ day, from, to }) {
     return null;
   };
 };
