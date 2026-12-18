@@ -44,8 +44,6 @@ Administrators can rename users (core v0.1.327), so store the user's id, as `exa
 - with `dryRun`, change nothing, and return `{ refuse: 'why' }` to block the rename;
 - otherwise follow the new name; throwing undoes the rename.
 
-Older cores do not have it, so test `typeof coreApi.onUsernameChange === 'function'` first.
-
 ## Errors
 
 Never send error details to the caller: no `err.message`, stack, query or path. Database and system errors can name hosts, users and tables. In a route's `catch`, call `fail(res, 'Failed to do X', err)` from `backend/utils/fail.js`: the caller gets `500` with `{ "error": "Failed to do X" }`, and the details are logged on the server under the module's id. Read the body as `req.body || {}`, so a request without one cannot end in Express's own error page.
@@ -56,7 +54,7 @@ The user's rule: there is **one** access mechanism, core's Access page. A module
 
 - **The whole module needs no code.** Core hides it from everyone not granted and refuses its API before your router runs. A newly installed module is closed until an administrator grants it. Do not build a "no access" page for this.
 - **Pages and levels (core v0.1.328).** `module.manifest.json` has `"accessLevels": true` and one entry per page in `"pages"`, so an administrator can give each page read or write. What a page gives the module's users before anyone changes it: read; write if its entry says `"openByDefault": true` (use that only for a page where everyone may change things); nothing if it says `"admin": true` (setup and administration pages). Developers and administrators always have write. **A restricted action belongs on a page that is not `openByDefault`**, or every user of the module can do it: when you replace an old `checkRole` with page access, check this. The template's `overview` page is not `openByDefault`, because adding is meant to be granted. A tab's key is its page key (lowercase, digits and `_`).
-- **Web:** `const { loading, pages, canWrite } = coreApi.useModuleAccess('<id>')`. Show only the tabs in `pages`, and hide or disable every edit control when `canWrite(pageKey)` is false. An older core has no `canWrite`: treat that as true. For a whole separate tab or page, pass `pageKey` to its registration.
+- **Web:** `const { loading, pages, canWrite } = coreApi.useModuleAccess('<id>')`. Show only the tabs in `pages`, and hide or disable every edit control when `canWrite(pageKey)` is false. For a whole separate tab or page, pass `pageKey` to its registration.
 - **Backend:** guard every route with `coreApi.requirePage(pageKey)`, after `coreApi.authenticateToken`, as `backend/routes/exampleRoutes.js` does. Core then wants read for a `GET` and write for anything else, and someone who may only look (write nowhere) gets `403` on every change. A `POST`/`PUT` that only looks goes in the manifest's `"readRoutes": [{ "method": "POST", "path": "/search" }]` (paths relative to your mount); a `GET` that changes something uses `requirePage(key, { level: 'write' })`, its only option. To ask inside a handler, use `coreApi.hasPage(req.user, 'overview')`, with `{ level: 'write' }` to ask for write. `coreApi.pageLevels === true` when core has levels. See `docs/MFF-Core_module-access.md`.
 - **Do not call `coreApi.registerAccessRestriction`** (deprecated, core v0.1.323).
 - **Finer rules than read and write** (for example, who may approve) are not page access: check them on the server route. A `checkRole` that guards a page's data must include both `'developer'` and `'administrator'`. Never offer a button or form the server will refuse; hiding a control is not security.
@@ -66,7 +64,7 @@ A write-access check is written like this. The template's screen has no edit con
 ```js
 // Web, in a component: show an edit control only with write access.
 const { canWrite } = coreApi.useModuleAccess('example');
-const mayWrite = canWrite ? canWrite('overview') : true; // older core: no canWrite
+const mayWrite = canWrite('overview');
 // ...
 {mayWrite && <button onClick={save}>Save</button>}
 
@@ -102,10 +100,11 @@ The user's rule: people are chosen only with core's components, never with a mod
 The user's order (03/12/2026, core v0.1.275): every module uses core's Compact rows + Focus layout. Details are in `docs/MFF-Core_module-ui-guide.md` ("Theme and layout", "Colours") and `docs/MFF-Core_module-core-api.md` ("Theme and layout").
 
 - **Colours:** core's CSS variables only (`var(--brand)`, `--brand-light`, `--brand-dark`, `--chrome`, `--accent`, `--info`, `--ink`, `--ink-muted`, `--surface`, `--surface-alt`, `--surface-hover`, `--line`, `--status-ok`, `--status-warn`, `--status-danger`), or `coreApi.theme.color.*` in JavaScript. No hex or `rgb()` colours and no grey literals. `var(--danger)` is for errors and delete only, never for warnings. Dark mode then comes for free. Quick check: `git grep -nE '#[0-9a-fA-F]{3,8}\b|rgba?\(' -- frontend`.
+- **Shared styles:** core's `mff-` classes cover buttons (`mff-btn`, `-primary`, `-danger`, `-accent`, `-small`, `-link`), tables (`mff-table-wrap` around `mff-table`), tabs (`mff-tabs`, `mff-tab`, `mff-subtabs`), fields, boxes, chips and messages (`mff-error`, `mff-empty`, `mff-loading`, `mff-muted` ...). Put the class on the element; the module has no stylesheet that copies them. The list is in `docs/MFF-Core_module-ui-guide.md`, "Shared styles". The template's two screens use them.
 - **Headings and padding:** no big `h1`/`h2` page headings (the tab already names the page) and no outer padding or margins of your own. Core pads a page by 8 px, and by 0 around a viewer.
 - **One page:** the dashboard tab and the left-menu entry show the same page, and the dashboard tab row always stays (the user's rule). Register one `registerDashboardTab` with `sidebarEntry: true`, as `frontend/index.js` does. Add `registerMenuPage` only if the module needs its own address, with the same `label` and the same component. Never use `fullscreen`.
 - **Icon:** give the registration an `icon` of one or two characters (shown in the left menu; the default is the first letter of the label).
-- **Viewers and Focus mode:** a full-screen viewer (Moorhen, CCP4i2, cryoSPARC, image viewers, PanDDA2 inspect, Crystaleye) registers with `viewer: true` (no padding, Focus mode on); another page that benefits from the whole screen registers with `focus: true`. This template is a plain page and sets neither. An older core ignores `icon`, `viewer` and `focus`; to use the theme in JavaScript, test `coreApi.theme`, and `coreApi.focusMode === true` for Focus mode.
+- **Viewers and Focus mode:** a full-screen viewer (Moorhen, CCP4i2, cryoSPARC, image viewers, PanDDA2 inspect, Crystaleye) registers with `viewer: true` (no padding, Focus mode on); another page that benefits from the whole screen registers with `focus: true`. This template is a plain page and sets neither. To use the theme in JavaScript read `coreApi.theme`; `coreApi.focusMode === true` means Focus mode.
 - **Tests:** `coreApi.ui.ProjectTabs` is now a picker in the tab row, not a row of tabs. Its props, selection and page state are unchanged, but a test must find a project through the button named "Project" (its `aria-label`), not `role="tab"`. The template has no project picker.
 
 ## Dates
@@ -134,11 +133,11 @@ From core v0.1.266, open MFF pages reload themselves after a core or module upda
 
 Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it has no forms and talks to the server through `coreApi.api`.
 
-Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`. From core v0.1.342 the reload is silent (no banner, no "Reload now" button): `reason` is not shown and nobody can override a hold, so hold only while a reload would really lose work and release as soon as it would not. Never show a "reload the page" message after an update. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
+`coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`. From core v0.1.342 the reload is silent (no banner, no "Reload now" button): `reason` is not shown and nobody can override a hold, so hold only while a reload would really lose work and release as soon as it would not. Never show a "reload the page" message after an update. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
 
 ## Daily report
 
-From core v0.1.379 a module can put its part into the daily report. The template already registers it (`backend/index.js`, guarded for an older core) and `backend/dailyReport.js` answers `null`, which means "nothing to say". In a new module, set `area` (`computing`, `prediction`, `data` or `people`; otherwise "Other") and return `{ light, sentence, needs, figures, links, graph }` when there is something to report. The shapes and limits are under "A module's part of the daily report" in `docs/MFF-Core_module-core-api.md`.
+From core v0.1.379 a module can put its part into the daily report. The template already registers it (`backend/index.js`) and `backend/dailyReport.js` answers `null`, which means "nothing to say". In a new module, set `area` (`computing`, `prediction`, `data` or `people`; otherwise "Other") and return `{ light, sentence, needs, figures, links, graph }` when there is something to report. The shapes and limits are under "A module's part of the daily report" in `docs/MFF-Core_module-core-api.md`.
 
 ## Renaming this into a real module
 
@@ -157,7 +156,7 @@ The user's rule: every module writes user help, and updates it with every new or
 
 **Every page, tab, field and warning has help** in `docs/help/<module id>/`. Name each page's file after its tab key (the registered key, or an inner tab key such as `overview.md`); tips for fields and columns go in `tips.md` under `## <tab key>`.
 
-**In code** (core v0.1.303 or later):
+**In code:**
 
 - Help needs no code: it appears once the module `help` is installed and holds `docs/help/<your id>/`. Without `help` there is no Help tab, "?" or tip (`HelpTip` still shows its children).
 - `coreApi.ui.HelpIcon` (`module`, `page`, `anchor`, `label`) is a "?" for an inner tab or section; it draws nothing until its page exists. `frontend/components/Dashboard.js` shows it for the inner tab in view.

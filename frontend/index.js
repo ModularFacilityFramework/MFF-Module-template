@@ -14,8 +14,7 @@
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 
-// Layout options (core v0.1.275; an older core ignores them, so no feature test
-// is needed just to register):
+// Layout options (core v0.1.275):
 //   icon: one or two characters shown in the left menu (default: the first
 //     letter of the label).
 //   viewer: true  - for a full-screen viewer (Moorhen, CCP4i2, cryoSPARC, image
@@ -24,7 +23,7 @@ import manifest from '../module.manifest.json';
 //     mode: the F key, Esc to leave).
 // This example module is a plain page, so it sets neither viewer nor focus.
 // To use core's theme from JavaScript (canvas, charts) read coreApi.theme.color,
-// guarded with `coreApi.theme`; in styles use var(--brand) etc. See README, Theme and layout.
+// in styles use var(--brand) etc. See README, Theme and layout.
 const ICON = 'Ex';
 
 export function register(coreApi) {

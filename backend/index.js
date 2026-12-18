@@ -13,9 +13,9 @@ module.exports = function register(coreApi) {
   const moduleApi = { ...coreApi, pool: createPool(coreApi.getModuleConfig()) };
   const router = express.Router();
   router.use(buildExampleRouter(moduleApi));
-  // Guarded: an older core has no daily report. 'other' is the report's area:
-  // 'computing', 'prediction', 'data', 'people' or anything else for "Other".
-  coreApi.registerDailyReport && coreApi.registerDailyReport(buildDailyReport(moduleApi), { area: 'other' });
+  // 'other' is the report's area: 'computing', 'prediction', 'data', 'people'
+  // or anything else for "Other".
+  coreApi.registerDailyReport(buildDailyReport(moduleApi), { area: 'other' });
   return {
     router,
     moduleId: manifest.id,

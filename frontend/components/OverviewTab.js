@@ -6,7 +6,6 @@
 // never a direct import of anything under mff-core's own src/core/ tree. See
 // docs/MFF-Core_module-core-api.md for the contract.
 import React, { useEffect, useState } from 'react';
-import styles from '../styles/OverviewTab.module.css';
 import manifest from '../../module.manifest.json';
 
 // Unique per table (<moduleId>.<page>.<table>); core saves this table's sort
@@ -44,13 +43,15 @@ function OverviewTab({ coreApi }) {
   // the early returns below.
   const table = useSortedRows(things, COLUMNS, { rememberAs: TABLE_KEY, defaultSort: DEFAULT_SORT });
 
-  if (loading) return <div className={styles.loading}>Loading...</div>;
-  if (error) return <div className={styles.error}>{error}</div>;
-  if (things.length === 0) return <p className={styles.empty}>No things yet.</p>;
+  if (loading) return <div className="mff-loading">Loading...</div>;
+  if (error) return <div className="mff-error">{error}</div>;
+  if (things.length === 0) return <p className="mff-empty">No things yet.</p>;
 
+  // The table uses core's shared classes (ui-guide, "Shared styles"); the
+  // module has no stylesheet of its own.
   return (
-    <div className={styles.container}>
-      <table className={styles.table}>
+    <div className="mff-table-wrap">
+      <table className="mff-table">
         <thead>
           <tr>
             {/* A tip on a column header; SortHeader then needs a `label`. */}
