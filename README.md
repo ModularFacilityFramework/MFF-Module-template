@@ -112,7 +112,7 @@ The user's order (03/12/2026, core v0.1.275): every module uses core's Compact r
 
 Every date shown anywhere is **day month year**: `dd/MM/yyyy`, with time `dd/MM/yyyy HH:mm`, or `dd MMM yyyy`. This covers tables, forms, date pickers, tooltips, exports, e-mails and messages. Never year-first, never month-first, and never the browser or locale default. ISO is for storage and APIs only: never put a raw database or API date on screen.
 
-Use core's shared date formatter and date boxes (core v0.1.247 or later), never your own. On an older core, check that `coreApi.dates` and `coreApi.ui.DateInput` exist. `frontend/components/OverviewTab.js` is the template's example.
+Use core's shared date formatter and date boxes, never your own. `frontend/components/OverviewTab.js` is the template's example.
 
 - **Showing a date** (web app and backend have the same `coreApi.dates`): `formatDate(value, empty = '')` gives `30/11/2026`; `formatDateTime` gives `30/11/2026 14:05` (a date-only value stays a date); `formatDateShort` gives `30 Nov 2026`; there is also `formatDateTimeShort`, and `MONTHS_SHORT`. This includes exports, e-mails, tooltips and messages.
 - **What they read:** a `Date`, milliseconds, ISO text or day-first text; anything else comes out empty. ISO text with `Z` or an offset is shown in local time (on the server, the server's time zone). ISO text without a zone is shown as written, so add the `Z` to a UTC time stored without one.
@@ -162,7 +162,6 @@ The user's rule: every module writes user help, and updates it with every new or
 - Help needs no code: it appears once the module `help` is installed and holds `docs/help/<your id>/`. Without `help` there is no Help tab, "?" or tip (`HelpTip` still shows its children).
 - `coreApi.ui.HelpIcon` (`module`, `page`, `anchor`, `label`) is a "?" for an inner tab or section; it draws nothing until its page exists. `frontend/components/Dashboard.js` shows it for the inner tab in view.
 - `coreApi.ui.HelpTip` (`module`, `tab`, `tipKey`, `anchor`) wraps a field or column label; without a tip it draws the children unchanged. In a sortable column give `SortHeader` a `label` too. `frontend/components/OverviewTab.js` shows both; its tip keys are `name` and `added` under `## overview`.
-- Guard both for an older core, as those two files do.
 - `HelpTip` is safe inside a wrapping `<label>`. `HelpIcon` is a `<button>`, so keep it outside one.
 - `coreApi.openHelp(module, page, anchor)` opens the help panel from code.
 - Never use `userHelp` as a module id or folder name: a module installs into core's `src/core/<id>/`, and `userHelp` is core's own folder.

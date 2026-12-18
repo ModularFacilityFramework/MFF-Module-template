@@ -24,16 +24,11 @@ const COLUMNS = {
 // Newest first, by the real date (the server's ORDER BY is on the same column).
 const DEFAULT_SORT = { column: 'added', direction: 'desc' };
 
-// Stand-in for a core without user help (before v0.1.303): it draws the
-// children unchanged.
-const NoHelpTip = ({ children }) => children || null;
-
 function OverviewTab({ coreApi }) {
   const { api, dates, useSortedRows } = coreApi;
-  const { SortHeader } = coreApi.ui;
   // Tips come from docs/help/<module id>/tips.md, under "## overview"
   // (else "## common").
-  const HelpTip = coreApi.ui.HelpTip || NoHelpTip;
+  const { SortHeader, HelpTip } = coreApi.ui;
   const [things, setThings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -72,9 +67,8 @@ function OverviewTab({ coreApi }) {
             <tr key={t.id}>
               <td>{t.name}</td>
               {/* Every date on screen goes through core's formatter (day month
-                  year) - never the raw API value. coreApi.dates needs core
-                  v0.1.247 or later; an older core shows no date at all. */}
-              <td>{dates ? dates.formatDate(t.created_at) : ''}</td>
+                  year) - never the raw API value. */}
+              <td>{dates.formatDate(t.created_at)}</td>
             </tr>
           ))}
         </tbody>
