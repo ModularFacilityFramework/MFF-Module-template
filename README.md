@@ -80,6 +80,14 @@ Every page, tab and sub-tab must keep its state when the user leaves and comes b
 
 Every table, in every module, gets two sort buttons per data column (ascending and descending), natural order, and a sort choice saved per user. Use core's shared helpers, never your own: `coreApi.useSortedRows(rows, columns, { rememberAs: '<moduleId>.<page>.<table>', defaultSort })` and `<coreApi.ui.SortHeader table={table} column="name">`, then render `table.rows`. Give columns raw values (not formatted cell text), and call the hook before any early return. **A date column** is `{ value: row => row.created_at, type: 'date' }`: the raw `Date`, ISO text or milliseconds, never the `dd/MM/yyyy` text, `localeCompare` or a sort of your own. "Newest first" is `defaultSort: { column: 'added', direction: 'desc' }`, and a server `ORDER BY` behind a list is on the real date column, never a text copy. See "Sortable tables" in `docs/MFF-Core_module-core-api.md`; `frontend/components/OverviewTab.js` is the template's example. Needs core v0.1.223 or later.
 
+## Searching, adding and editing
+
+The user's rules (18/12/2026, core v0.1.405 for the search box):
+
+- **Search:** every list or table that can be longer than a screen has core's search box above it, filtering as you type, kept per user. `const search = coreApi.useSearchedRows(rows, { rememberAs, fields })`, then `<coreApi.ui.SearchBox search={search} placeholder="Search ..." />` above the table, and sort `search.rows` with `useSortedRows`. `fields` lists the columns searched (a key, or a function that returns the text as shown, so a date is searched as `dd/MM/yyyy`). `frontend/components/OverviewTab.js` is the example.
+- **Add and edit:** adding or editing anything (row, card, item, group, multi-field setting) opens `coreApi.ui.Dialog` over the page, sized to show the whole form: never a form at the top or bottom of the page, and never one that pushes the list down. Save closes it; Cancel, the × and Escape close it without saving; a half-typed form is kept per user. "Add" sits above the list, "Edit" on its own row or card. The template has no form, so no example.
+- **Pictures:** small thumbnails with the text beside them; an upload goes through `coreApi.ui.ImageCropper`. The template has no pictures.
+
 ## No "are you sure" popups
 
 The user's rule: Save, Rename, Run, Apply and every other ordinary action happens at once, with no confirmation popup. Show an error only when the server really refuses. A confirmation is allowed only for a **permanent delete** (data that cannot be recovered). The template has no popups.

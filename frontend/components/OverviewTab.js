@@ -5,7 +5,7 @@
 // the coreApi prop passed down from frontend/index.js's register() call -
 // never a direct import of anything under mff-core's own src/core/ tree. See
 // docs/MFF-Core_module-core-api.md for the contract.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import manifest from '../../module.manifest.json';
 
 // Unique per table (<moduleId>.<page>.<table>); core saves this table's sort
@@ -24,10 +24,10 @@ const COLUMNS = {
 const DEFAULT_SORT = { column: 'added', direction: 'desc' };
 
 function OverviewTab({ coreApi }) {
-  const { api, dates, useSortedRows } = coreApi;
+  const { api, dates, useSearchedRows, useSortedRows } = coreApi;
   // Tips come from docs/help/<module id>/tips.md, under "## overview"
   // (else "## common").
-  const { SortHeader, HelpTip } = coreApi.ui;
+  const { SearchBox, SortHeader, HelpTip } = coreApi.ui;
   const [things, setThings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -39,9 +39,14 @@ function OverviewTab({ coreApi }) {
       .finally(() => setLoading(false));
   }, [api]);
 
-  // Every table sorts through core's shared helper. The hook has to run before
-  // the early returns below.
-  const table = useSortedRows(things, COLUMNS, { rememberAs: TABLE_KEY, defaultSort: DEFAULT_SORT });
+  // Every list that can be longer than a screen has core's search box, and
+  // every table sorts through core's shared helper: search first, then sort the
+  // rows that are left. The text is kept per user under `<TABLE_KEY>.search`.
+  // The date is searched as it is shown (dd/MM/yyyy). The hooks have to run
+  // before the early returns below.
+  const searchFields = useMemo(() => ['name', t => dates.formatDate(t.created_at)], [dates]);
+  const search = useSearchedRows(things, { rememberAs: TABLE_KEY, fields: searchFields });
+  const table = useSortedRows(search.rows, COLUMNS, { rememberAs: TABLE_KEY, defaultSort: DEFAULT_SORT });
 
   if (loading) return <div className="mff-loading">Loading...</div>;
   if (error) return <div className="mff-error">{error}</div>;
@@ -50,30 +55,33 @@ function OverviewTab({ coreApi }) {
   // The table uses core's shared classes (ui-guide, "Shared styles"); the
   // module has no stylesheet of its own.
   return (
-    <div className="mff-table-wrap">
-      <table className="mff-table">
-        <thead>
-          <tr>
-            {/* A tip on a column header; SortHeader then needs a `label`. */}
-            <SortHeader table={table} column="name" label="Name">
-              <HelpTip module={manifest.id} tab="overview" tipKey="name">Name</HelpTip>
-            </SortHeader>
-            <SortHeader table={table} column="added" label="Added">
-              <HelpTip module={manifest.id} tab="overview" tipKey="added">Added</HelpTip>
-            </SortHeader>
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map(t => (
-            <tr key={t.id}>
-              <td>{t.name}</td>
-              {/* Every date on screen goes through core's formatter (day month
-                  year) - never the raw API value. */}
-              <td>{dates.formatDate(t.created_at)}</td>
+    <div>
+      <SearchBox search={search} placeholder="Search things..." />
+      <div className="mff-table-wrap">
+        <table className="mff-table">
+          <thead>
+            <tr>
+              {/* A tip on a column header; SortHeader then needs a `label`. */}
+              <SortHeader table={table} column="name" label="Name">
+                <HelpTip module={manifest.id} tab="overview" tipKey="name">Name</HelpTip>
+              </SortHeader>
+              <SortHeader table={table} column="added" label="Added">
+                <HelpTip module={manifest.id} tab="overview" tipKey="added">Added</HelpTip>
+              </SortHeader>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {table.rows.map(t => (
+              <tr key={t.id}>
+                <td>{t.name}</td>
+                {/* Every date on screen goes through core's formatter (day month
+                    year) - never the raw API value. */}
+                <td>{dates.formatDate(t.created_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
